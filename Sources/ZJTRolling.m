@@ -190,7 +190,7 @@
 
 #pragma mark LCG
 
-+ (BOOL)fitLCG:(NSArray<NSNumber *> *)codes modulus:(int64_t)m out:(int64_t[3])acm {
++ (BOOL)fitLCG:(NSArray<NSNumber *> *)codes modulus:(int64_t)m out:(int64_t[_Nonnull 3])acm {
     if (codes.count < 3 || m <= 1) return NO;
     int64_t x1 = codes[0].longLongValue, x2 = codes[1].longLongValue, x3 = codes[2].longLongValue;
     int64_t d1 = (x2 - x1) % m, d2 = (x3 - x2) % m;

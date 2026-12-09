@@ -25,7 +25,7 @@ static const uint8_t kCmdWriteCfg  = 0x11;
 static const uint8_t kCmdSerial    = 0x12;
 static const uint8_t kCmdDisplay   = 0x13;
 static const uint8_t kCmdPassword  = 0x14;
-static const uint8_t kCmdNonce     = 0x15;
+static const uint8_t kCmdNonce __attribute__((unused)) = 0x15;
 static const uint8_t kCmdRecords   = 0x20;
 static const uint8_t kCmdWhitelist = 0x21;
 static const uint8_t kCmdDefaults  = 0x30;
@@ -362,7 +362,7 @@ static const uint8_t kCmdDefaults  = 0x30;
 
 - (void)transmit:(NSData *)frame completion:(void (^)(BOOL, NSError *))completion {
     CBCharacteristicWriteType t = (self.tx.properties & CBCharacteristicPropertyWrite)
-        ? CBCharacteristicWriteTypeWithResponse : CBCharacteristicWriteTypeWithoutResponse;
+        ? CBCharacteristicWriteWithResponse : CBCharacteristicWriteWithoutResponse;
     [self log:@"TX  %@  %@", self.tx.UUID.UUIDString, [ZJTFrame dataToHex:frame]];
     if (self.probing) { @synchronized (self.probeLines) {
         [self.probeLines addObject:[NSString stringWithFormat:@"RAW-TX %@", [ZJTFrame dataToHex:frame]]];

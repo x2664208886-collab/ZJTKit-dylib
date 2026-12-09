@@ -57,7 +57,7 @@ typedef NS_ENUM(NSInteger, ZJTRollingKind) {
                                     windows:(NSArray<NSNumber *> *)windows;
 
 /// 三个连续样本解 a,c,m
-+ (BOOL)fitLCG:(NSArray<NSNumber *> *)codes modulus:(int64_t)m out:(int64_t[3])acm;
++ (BOOL)fitLCG:(NSArray<NSNumber *> *)codes modulus:(int64_t)m out:(int64_t[_Nonnull 3])acm;
 
 #pragma mark ② KeeLoq（HCS301）
 + (uint32_t)keeLoqEncrypt:(uint32_t)data key:(uint64_t)key;
