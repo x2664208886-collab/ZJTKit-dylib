@@ -15,7 +15,7 @@ ZJTKit_FILES = Tweak.xm \
                Sources/ZJTRolling.m \
                Sources/ZJTDeviceManager.m
 ZJTKit_FRAMEWORKS = Foundation UIKit CoreBluetooth
-ZJTKit_CFLAGS = -fobjc-arc -I$(THEOS_PROJECT_DIR) -Isrc -Wno-deprecated-declarations -Wno-unused-variable
+ZJTKit_CFLAGS = -fobjc-arc -I$(THEOS_PROJECT_DIR) -Isrc -Wno-deprecated-declarations -Wno-unused-variable -Wno-unused-const-variable
 
 include $(THEOS)/makefiles/common.mk
 include $(THEOS_MAKE_PATH)/tweak.mk
