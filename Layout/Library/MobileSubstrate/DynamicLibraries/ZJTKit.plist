@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  注入过滤：把 com.example.zjt.target 换成「智能调试宝」的真实 bundle id。
+  取值方法（越狱机）：
+    frida -U -f <App名> --no-pause -e 'console.log(Bundle.main.bundleIdentifier)'
+  或直接看 /var/containers/Bundle/Application/*/xxx.app/Info.plist 的 CFBundleIdentifier。
+  在未越狱 + TrollFools/Sideloadly 场景下本文件不生效，由注入器自行绑定目标 App。
+-->
+<plist version="1.0">
+<dict>
+    <key>Filter</key>
+    <dict>
+        <key>Bundles</key>
+        <array>
+            <string>com.example.zjt.target</string>
+        </array>
+    </dict>
+</dict>
+</plist>
