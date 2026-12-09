@@ -1,0 +1,108 @@
+name: build
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # ── macOS 版：直接产出可 dlopen 的 ZJTKit.dylib + zjtool ──
+  macos:
+    name: macOS dylib + CLI
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain check
+        run: |
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-path
+
+      - name: Build
+        run: |
+          chmod +x scripts/build.sh
+          bash scripts/build.sh
+
+      - name: Smoke test (KeeLoq 自检 + 导出符号)
+        run: |
+          ./build/zjtool keeloq --plain 0x12345678
+          echo "--- exported symbols ---"
+          nm -gU build/ZJTKit.dylib | grep -E 'ZJT(Gate|Trigger|Connect|SendRaw|SetLogPath)' || true
+          file build/ZJTKit.dylib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZJTKit-macos-dylib
+          path: |
+            build/ZJTKit.dylib
+            build/zjtool
+          if-no-files-found: error
+
+  # ── iOS 注入版：Theos 交叉编译 arm64/arm64e ──
+  ios:
+    name: iOS injectable dylib
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Theos + ldid
+        run: |
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install ldid || HOMEBREW_NO_AUTO_UPDATE=1 brew install procursus-team/ldid/ldid
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
+          cd /tmp
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git
+          cd sdks
+          git sparse-checkout set iPhoneOS16.5.sdk
+          mkdir -p "$HOME/theos/sdks"
+          cp -r iPhoneOS16.5.sdk "$HOME/theos/sdks/"
+
+      - name: Build tweak dylib
+        run: |
+          export THEOS="$HOME/theos"
+          make DEBUG=0
+          echo "--- artifacts ---"
+          find .theos -name '*.dylib' -exec ls -lh {} \;
+          mkdir -p dist-ios
+          if [ -f .theos/obj/ZJTKit.dylib ]; then
+            cp .theos/obj/ZJTKit.dylib dist-ios/ZJTKit.dylib
+          else
+            FIRST_DYLIB=$(find .theos/obj -name 'ZJTKit.dylib' | head -1)
+            cp "$FIRST_DYLIB" dist-ios/ZJTKit.dylib
+          fi
+          file dist-ios/ZJTKit.dylib
+          otool -L dist-ios/ZJTKit.dylib || true
+          nm -gU dist-ios/ZJTKit.dylib | grep -E 'ZJT(Gate|Trigger|Connect|SendRaw|SetLogPath)' || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZJTKit-ios-dylib
+          path: dist-ios/ZJTKit.dylib
+          if-no-files-found: error
+
+  # ── 打 tag 时自动挂到 Release ──
+  release:
+    name: Publish release assets
+    needs: [ macos, ios ]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Flatten
+        run: |
+          mkdir -p out
+          cp artifacts/ZJTKit-macos-dylib/ZJTKit.dylib out/ZJTKit-macos.dylib
+          cp artifacts/ZJTKit-macos-dylib/zjtool out/zjtool
+          cp artifacts/ZJTKit-ios-dylib/ZJTKit.dylib out/ZJTKit-ios.dylib
+          ls -lh out/
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true
