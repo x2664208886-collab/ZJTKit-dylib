@@ -1,0 +1,22 @@
+# build artifacts
+build/
+.theos/
+packages/
+*.dylib
+*.deb
+*.ipa
+*.o
+*.dSYM/
+
+# runtime artifacts
+profiles/*.json
+profiles/*.log
+ZJTKit/trace.log
+*.log
+backup/
+
+# editor / os
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
